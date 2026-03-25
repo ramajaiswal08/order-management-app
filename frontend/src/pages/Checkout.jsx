@@ -49,6 +49,24 @@ const Checkout = () => {
     }
   };
 
+  const handleDeleteAddress = async (addressId) => {
+    if (!window.confirm('Are you sure you want to delete this address?')) return;
+    try {
+      await api.delete(`/addresses/${addressId}`);
+      const res = await api.get('/addresses');
+      const refreshed = res.data.addresses;
+      setAddresses(refreshed);
+      if (addressId === selectedAddress) {
+        setSelectedAddress(refreshed.length > 0 ? refreshed[0].ADDRESS_ID : null);
+      }
+      setAddressStatus('Address deleted');
+      setTimeout(() => setAddressStatus(''), 2500);
+    } catch (err) {
+      setAddressStatus(err.response?.data?.message || 'Unable to delete address');
+      setTimeout(() => setAddressStatus(''), 3000);
+    }
+  };
+
   const handlePlaceOrder = async () => {
     try {
       const items = cart.map(it => ({ productId: it.PRODUCT_ID, quantity: it.quantity, price: it.PRICE }));
@@ -109,7 +127,19 @@ const Checkout = () => {
                   <p>{addr.ADDRESS_LINE1}, {addr.CITY}</p>
                   <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{addr.STATE} - {addr.PINCODE}</p>
                 </div>
-                {selectedAddress === addr.ADDRESS_ID && <Check color="var(--primary)" />}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  {selectedAddress === addr.ADDRESS_ID && <Check color="var(--primary)" />}
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDeleteAddress(addr.ADDRESS_ID);
+                    }}
+                    className="btn btn-danger"
+                    style={{ fontSize: '0.9rem', padding: '0.4rem 0.6rem', borderRadius: '0.4rem' }}
+                  >
+                    Delete
+                  </button>
+                </div>
               </div>
             ))}
           </div>

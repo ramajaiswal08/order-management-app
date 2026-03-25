@@ -18,7 +18,7 @@ const Navbar = () => {
 
   return (
     <nav className="glass">
-      <Link to="/" className="brand" style={{ fontSize: '1.5rem', fontWeight: '700', color: 'var(--primary)', textDecoration: 'none', fontFamily: 'Outfit' }}>
+      <Link to={user?.role === 'admin' ? '/admin' : '/'} className="brand" style={{ fontSize: '1.5rem', fontWeight: '700', color: 'var(--primary)', textDecoration: 'none', fontFamily: 'Outfit' }}>
         OrderHub
       </Link>
       
@@ -28,18 +28,22 @@ const Navbar = () => {
       </button>
 
       <div className={`nav-links ${isOpen ? 'active' : ''}`}>
-        <Link to="/" className="nav-link" onClick={() => setIsOpen(false)}>Products</Link>
+        {!user && <Link to="/" className="nav-link" onClick={() => setIsOpen(false)}>Products</Link>}
         {user ? (
           <>
             <span className="badge badge-pending hide-on-mobile">{user.role}</span>
-            <Link to="/orders" className="nav-link" onClick={() => setIsOpen(false)}>My Orders</Link>
+            {user.role !== 'admin' && (
+              <>
+                <Link to="/orders" className="nav-link" onClick={() => setIsOpen(false)}>My Orders</Link>
+                <Link to="/cart" className="nav-link cart-icon" onClick={() => setIsOpen(false)}>
+                  <ShoppingCart size={20} />
+                  {cart.length > 0 && <span className="cart-badge">{cart.length}</span>}
+                </Link>
+              </>
+            )}
             {user.role === 'admin' && (
               <Link to="/admin" className="nav-link admin-link" onClick={() => setIsOpen(false)}>Dashboard</Link>
             )}
-            <Link to="/cart" className="nav-link cart-icon" onClick={() => setIsOpen(false)}>
-              <ShoppingCart size={20} />
-              {cart.length > 0 && <span className="cart-badge">{cart.length}</span>}
-            </Link>
             <button onClick={logout} className="btn btn-ghost" style={{ padding: '0.5rem' }}>
               <LogOut size={20} />
             </button>
